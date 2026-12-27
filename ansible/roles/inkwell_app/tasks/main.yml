@@ -3,7 +3,7 @@
     path: "{{ k8s_remote }}/{{ item }}"
     state: directory
     mode: "0700"
-  loop: ["", postgres, redis, backup, web]
+  loop: ["", postgres, redis, backup, canary, web]
 
 - name: Wyrenderuj manifesty na masterze
   ansible.builtin.template:
@@ -16,6 +16,7 @@
              k8s_dir + '/postgres/*.yml',
              k8s_dir + '/redis/*.yml',
              k8s_dir + '/backup/*.yml',
+             k8s_dir + '/canary/*.yml',
              k8s_dir + '/web/*.yml') }}
   loop_control:
     label: "{{ item | relpath(k8s_dir) }}"
