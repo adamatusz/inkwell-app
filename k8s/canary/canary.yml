@@ -1,0 +1,94 @@
+# Kanarek detekcji: co 10 min czyta sztuczny sekret, a Wazuh zapisuje to jako 100161.
+# Brak 100161 = audyt API nie dociera do Wazuha (wazuh-gcp, docs/reguly.md).
+# Nazwy namespace'u, konta i sekretu są wpisane w regułę: nie zmieniaj ich osobno.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wazuh-canary
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: canary
+  namespace: wazuh-canary
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: canary
+  namespace: wazuh-canary
+stringData:
+  info: "Sztuczny sekret, nic nie chroni"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: canary
+  namespace: wazuh-canary
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["canary"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: canary
+  namespace: wazuh-canary
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: canary
+subjects:
+  - kind: ServiceAccount
+    name: canary
+    namespace: wazuh-canary
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: canary
+  namespace: wazuh-canary
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 120
+      template:
+        spec:
+          serviceAccountName: canary
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: canary
+              image: curlimages/curl:8.17.0
+              command:
+                - sh
+                - -c
+                - >-
+                  curl -sSf --max-time 10 --retry 2 -o /dev/null
+                  --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                  -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+                  https://kubernetes.default.svc/api/v1/namespaces/wazuh-canary/secrets/canary
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi

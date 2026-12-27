@@ -10,3 +10,10 @@
       ansible.builtin.command: k3s kubectl apply -f {{ k8s_remote }}/backup/
       register: r
       changed_when: "'created' in r.stdout or 'configured' in r.stdout"
+
+    # ignore_errors: monitoring nie blokuje wdrożenia aplikacji
+    - name: Kanarek detekcji Wazuha
+      ansible.builtin.command: k3s kubectl apply -f {{ k8s_remote }}/canary/
+      register: canary
+      changed_when: "'created' in canary.stdout or 'configured' in canary.stdout"
+      ignore_errors: true
