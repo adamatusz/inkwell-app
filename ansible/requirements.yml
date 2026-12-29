@@ -1,7 +1,10 @@
 collections:
-  - name: google.cloud
-    version: 1.10.2
-  - name: ansible.posix
-    version: 2.1.0
-  - name: community.general
-    version: 12.2.0
+  - name: https://github.com/ansible-collections/google.cloud.git
+    type: git
+    version: "v1.10.2"
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: "2.1.0"
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "12.2.0"
