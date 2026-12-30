@@ -203,7 +203,7 @@ docker compose -f docker-compose.yml up --build
 ```bash
 python3 -m venv ~/.venvs/ansible
 ~/.venvs/ansible/bin/pip install ansible-core google-auth requests
-cd ansible && ansible-galaxy collection install -r requirements.yml -p ./collections
+cd ansible && ansible-galaxy collection install -r requirements.yml -p ./collections --no-deps
 ```
 
 Do tego `gcloud` i `kubectl`.

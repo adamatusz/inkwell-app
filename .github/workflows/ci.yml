@@ -94,7 +94,7 @@ jobs:
       - name: Ansible i kolekcje
         run: |
           pip install ansible-core google-auth requests
-          ansible-galaxy collection install -r requirements.yml -p ./collections
+          ansible-galaxy collection install -r requirements.yml -p ./collections --no-deps
 
       - name: Hasło Vaulta
         env:
@@ -147,4 +147,3 @@ jobs:
         run: |
           gcloud compute firewall-rules delete ci-ssh-${{ github.run_id }} --quiet \
             || echo "Reguła nie istniała, nie ma czego usuwać"
-

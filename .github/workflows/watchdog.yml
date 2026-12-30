@@ -78,7 +78,7 @@ jobs:
       - name: Ansible i kolekcje
         run: |
           pip install ansible-core google-auth requests
-          ansible-galaxy collection install -r requirements.yml -p ./collections
+          ansible-galaxy collection install -r requirements.yml -p ./collections --no-deps
 
       - name: Hasło Vaulta
         env:
@@ -108,7 +108,7 @@ jobs:
           done
           [ -n "$IP" ] || { echo "::error::Nie udało się ustalić adresu IP runnera"; exit 1; }
           echo "Adres runnera: $IP"
-          gcloud compute firewall-rules create ci-ssh-${{ github.run_id }} \
+          gcloud compute firewall-rules create watchdog-ssh-${{ github.run_id }} \
             --network inkwell-vpc --allow tcp:22 \
             --source-ranges "$IP/32" --quiet
 
